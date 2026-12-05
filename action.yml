@@ -4,7 +4,7 @@ description: >
 
 inputs:
   bucket:
-    description: S3 bucket holding the store. Each repository's store is under `<owner>/<repo>/memory/` in it.
+    description: S3 bucket holding the store. Each repository's store is under `<owner>/<repo>/memory/` in it. A path after the bucket name (`my-bucket/ci/agent-memory`) puts the stores under that prefix instead, for a bucket shared with other data.
     required: true
   role-to-assume:
     description: >

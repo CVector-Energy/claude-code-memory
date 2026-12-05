@@ -42,7 +42,7 @@ Nothing else is required, and there is nothing to add for a job that fails: the 
 
 | Input | Description | Required | Default |
 |-------|-------------|----------|---------|
-| `bucket` | S3 bucket holding the store; this repository's is under `<owner>/<repo>/memory/` | Yes | |
+| `bucket` | S3 bucket holding the store; this repository's is under `<owner>/<repo>/memory/`. Add a path after the name (`my-bucket/ci/agent-memory`) to keep the store under that prefix in a bucket shared with other data | Yes | |
 | `role-to-assume` | IAM role that reads and writes the bucket, assumed with the job's OIDC token | Yes | |
 | `aws-region` | Region of the bucket | No | `us-east-1` |
 | `snapshot` | Copy the restored store aside before the agent runs, so the caller can roll back to it (see `snapshot-path`). Off by default: the point is that the agent's edits persist. | No | `false` |

@@ -27,8 +27,20 @@ function objectPrefix(repository) {
   return `${repository}/memory/`;
 }
 
+/**
+ * Splits the `bucket` input into the bucket name and the key prefix every repository's store sits under. The input is a bare bucket name, or a bucket name and a path within it (`my-bucket/ci/agent-memory`), so the store can share a bucket with other data.
+ */
+function location(input, repository) {
+  const [bucket, ...rest] = input.split("/");
+  const base = rest.filter((part) => part !== "").join("/");
+  if (bucket === "") {
+    throw new Error(`the bucket input names no bucket: ${input}`);
+  }
+  return { bucket, prefix: `${base === "" ? "" : `${base}/`}${objectPrefix(repository)}` };
+}
+
 function relativePath(prefix, key) {
   return key.slice(prefix.length);
 }
 
-export { memoryPath, objectPrefix, relativePath, slugForWorkspace };
+export { location, memoryPath, objectPrefix, relativePath, slugForWorkspace };
