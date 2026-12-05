@@ -4043,17 +4043,17 @@ var require_util2 = __commonJS({
       if (!redirectStatusSet.has(response.status)) {
         return null;
       }
-      let location = response.headersList.get("location", true);
-      if (location !== null && isValidHeaderValue(location)) {
-        if (!isValidEncodedURL(location)) {
-          location = normalizeBinaryStringToUtf8(location);
+      let location2 = response.headersList.get("location", true);
+      if (location2 !== null && isValidHeaderValue(location2)) {
+        if (!isValidEncodedURL(location2)) {
+          location2 = normalizeBinaryStringToUtf8(location2);
         }
-        location = new URL(location, responseURL(response));
+        location2 = new URL(location2, responseURL(response));
       }
-      if (location && !location.hash) {
-        location.hash = requestFragment;
+      if (location2 && !location2.hash) {
+        location2.hash = requestFragment;
       }
-      return location;
+      return location2;
     }
     function isValidEncodedURL(url) {
       for (let i5 = 0; i5 < url.length; ++i5) {
@@ -14335,15 +14335,15 @@ var require_fetch = __commonJS({
               if (status < 200) {
                 return;
               }
-              let location = "";
+              let location2 = "";
               const headersList = new HeadersList();
               for (let i5 = 0; i5 < rawHeaders.length; i5 += 2) {
                 headersList.append(bufferToLowerCasedHeaderName(rawHeaders[i5]), rawHeaders[i5 + 1].toString("latin1"), true);
               }
-              location = headersList.get("location", true);
+              location2 = headersList.get("location", true);
               this.body = new Readable8({ read: resume });
               const decoders = [];
-              const willFollow = location && request.redirect === "follow" && redirectStatusSet.has(status);
+              const willFollow = location2 && request.redirect === "follow" && redirectStatusSet.has(status);
               if (request.method !== "HEAD" && request.method !== "CONNECT" && !nullBodyStatus.includes(status) && !willFollow) {
                 const contentEncoding = headersList.get("content-encoding", true);
                 const codings = contentEncoding ? contentEncoding.toLowerCase().split(",") : [];
@@ -21790,10 +21790,10 @@ var init_parse_utils = __esm({
           return Int8Array.of(value)[0];
       }
     };
-    expectNonNull = (value, location) => {
+    expectNonNull = (value, location2) => {
       if (value === null || value === void 0) {
-        if (location) {
-          throw new TypeError(`Expected a non-null value for ${location}`);
+        if (location2) {
+          throw new TypeError(`Expected a non-null value for ${location2}`);
         }
         throw new TypeError("Expected a non-null value");
       }
@@ -29229,8 +29229,8 @@ var init_parseJsonBody = __esm({
     };
     loadErrorCode = ({ headers }, data, order) => {
       while (order.length > 0) {
-        const location = order.shift();
-        switch (location) {
+        const location2 = order.shift();
+        switch (location2) {
           case "header":
             const headerKey = findKey(headers ?? {}, "x-amzn-errortype");
             if (headerKey !== void 0) {
@@ -60095,6 +60095,14 @@ function memoryPath(home, workspace) {
 function objectPrefix(repository) {
   return `${repository}/memory/`;
 }
+function location(input, repository) {
+  const [bucket, ...rest] = input.split("/");
+  const base = rest.filter((part) => part !== "").join("/");
+  if (bucket === "") {
+    throw new Error(`the bucket input names no bucket: ${input}`);
+  }
+  return { bucket, prefix: `${base === "" ? "" : `${base}/`}${objectPrefix(repository)}` };
+}
 function relativePath(prefix, key) {
   return key.slice(prefix.length);
 }
@@ -60180,10 +60188,12 @@ async function run() {
   const home = process.env.HOME || "";
   const workspace = process.env.GITHUB_WORKSPACE || process.cwd();
   const memory = memoryPath(home, workspace);
-  const bucket = getInput("bucket", { required: true });
+  const { bucket, prefix } = location(
+    getInput("bucket", { required: true }),
+    process.env.GITHUB_REPOSITORY || ""
+  );
   const role = getInput("role-to-assume", { required: true });
   const region = getInput("aws-region") || "us-east-1";
-  const prefix = objectPrefix(process.env.GITHUB_REPOSITORY || "");
   const temp = process.env.RUNNER_TEMP || "/tmp";
   const restored = path2.join(temp, "claude-code-memory-restored.json");
   const base = path2.join(temp, "claude-code-memory-base-index.md");
