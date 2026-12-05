@@ -31,3 +31,25 @@ test("a store path round-trips through its object key", () => {
   const prefix = paths.objectPrefix("o/r");
   assert.equal(paths.relativePath(prefix, `${prefix}nested/a.md`), "nested/a.md");
 });
+
+test("a bare bucket keeps the store at the repository's prefix", () => {
+  assert.deepEqual(paths.location("my-bucket", "o/r"), {
+    bucket: "my-bucket",
+    prefix: "o/r/memory/",
+  });
+});
+
+test("a path after the bucket name nests the store under it", () => {
+  assert.deepEqual(paths.location("aion-bucket/ci/agent-memory", "o/r"), {
+    bucket: "aion-bucket",
+    prefix: "ci/agent-memory/o/r/memory/",
+  });
+  assert.deepEqual(paths.location("aion-bucket/ci/agent-memory/", "o/r"), {
+    bucket: "aion-bucket",
+    prefix: "ci/agent-memory/o/r/memory/",
+  });
+});
+
+test("an input without a bucket name is refused", () => {
+  assert.throws(() => paths.location("/ci/agent-memory", "o/r"), /names no bucket/);
+});

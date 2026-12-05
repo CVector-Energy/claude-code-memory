@@ -16,10 +16,12 @@ async function run() {
   const home = process.env.HOME || "";
   const workspace = process.env.GITHUB_WORKSPACE || process.cwd();
   const memory = paths.memoryPath(home, workspace);
-  const bucket = core.getInput("bucket", { required: true });
+  const { bucket, prefix } = paths.location(
+    core.getInput("bucket", { required: true }),
+    process.env.GITHUB_REPOSITORY || "",
+  );
   const role = core.getInput("role-to-assume", { required: true });
   const region = core.getInput("aws-region") || "us-east-1";
-  const prefix = paths.objectPrefix(process.env.GITHUB_REPOSITORY || "");
   const temp = process.env.RUNNER_TEMP || "/tmp";
   const restored = path.join(temp, "claude-code-memory-restored.json");
   const base = path.join(temp, "claude-code-memory-base-index.md");
